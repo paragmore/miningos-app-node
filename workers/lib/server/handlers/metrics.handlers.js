@@ -2158,7 +2158,8 @@ const INVENTORY_AGGR_FIELDS = {
   [AGGR_FIELDS.MINER_INVENTORY_LOCATION]: 1,
   [AGGR_FIELDS.SPARE_PARTS_CNT]: 1,
   [AGGR_FIELDS.SPARE_PART_INVENTORY_STATUS]: 1,
-  [AGGR_FIELDS.SPARE_PART_INVENTORY_LOCATION]: 1
+  [AGGR_FIELDS.SPARE_PART_INVENTORY_LOCATION]: 1,
+  [AGGR_FIELDS.SEATED_PARTS_TANK]: 1
 }
 
 async function getInventorySummary (ctx, req) {
@@ -2181,6 +2182,8 @@ function processInventorySummary (results) {
   const miners = { byStatus: {}, byLocation: {} }
   const spareParts = {}
   for (const type of SPARE_PART_TYPES) spareParts[type] = { total: 0, byStatus: {}, byLocation: {} }
+  const seatedParts = {}
+  for (const type of SPARE_PART_TYPES) seatedParts[type] = { total: 0, byTank: {} }
 
   for (const orkResult of results) {
     const minerEntry = extractKeyEntry(orkResult, 0)
@@ -2195,10 +2198,15 @@ function processInventorySummary (results) {
       spareParts[type].total += Number(entry[AGGR_FIELDS.SPARE_PARTS_CNT]) || 0
       mergeGroupedField(spareParts[type].byStatus, entry[AGGR_FIELDS.SPARE_PART_INVENTORY_STATUS])
       mergeGroupedField(spareParts[type].byLocation, entry[AGGR_FIELDS.SPARE_PART_INVENTORY_LOCATION])
+      mergeGroupedField(seatedParts[type].byTank, entry[AGGR_FIELDS.SEATED_PARTS_TANK])
     })
   }
 
-  return { miners, spareParts }
+  for (const seated of Object.values(seatedParts)) {
+    seated.total = Object.values(seated.byTank).reduce((sum, count) => sum + (Number(count) || 0), 0)
+  }
+
+  return { miners, spareParts, seatedParts }
 }
 
 const MINERS_BY_TYPE_AGGR_FIELDS = {

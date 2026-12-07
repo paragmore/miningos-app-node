@@ -2807,6 +2807,43 @@ test('getInventorySummary - empty results yield zeroed shape', async (t) => {
   t.pass()
 })
 
+test('getInventorySummary - reports seated parts per tank for each part type', async (t) => {
+  let payload = null
+  const mockCtx = withDataProxy({
+    conf: { orks: [{ rpcPublicKey: 'a' }, { rpcPublicKey: 'b' }] },
+    net_r0: {
+      jRequest: async (key, method, p) => {
+        payload = p
+        return key === 'a'
+          ? [[], [{ spare_parts_cnt_aggr: 4, seated_parts_tank_group_cnt_aggr: { 1: 148, 2: 150 } }], [{ seated_parts_tank_group_cnt_aggr: { 1: 10 } }], [{ spare_parts_cnt_aggr: 9 }]]
+          : [[], [{ seated_parts_tank_group_cnt_aggr: { 2: 1 } }], [], []]
+      }
+    }
+  })
+
+  const result = await getInventorySummary(mockCtx, { query: {} })
+
+  t.is(payload.aggrFields.seated_parts_tank_group_cnt_aggr, 1, 'should request the seated count')
+  t.alike(result.seatedParts.controller, { total: 299, byTank: { 1: 148, 2: 151 } }, 'sums tanks across orks')
+  t.alike(result.seatedParts.hashboard, { total: 10, byTank: { 1: 10 } })
+  t.alike(result.seatedParts.psu, { total: 0, byTank: {} }, 'a type with nothing seated is zeroed')
+  t.is(result.spareParts.controller.total, 4, 'spare totals are untouched by the seated count')
+  t.is(result.spareParts.psu.total, 9)
+})
+
+test('getInventorySummary - seated parts default to zero when the workers report none', async (t) => {
+  const mockCtx = withDataProxy({
+    conf: { orks: [{ rpcPublicKey: 'a' }] },
+    net_r0: { jRequest: async () => [[], [{ spare_parts_cnt_aggr: 3, seated_parts_tank_group_cnt_aggr: null }], [], []] }
+  })
+  const result = await getInventorySummary(mockCtx, { query: {} })
+  t.alike(result.seatedParts, {
+    controller: { total: 0, byTank: {} },
+    hashboard: { total: 0, byTank: {} },
+    psu: { total: 0, byTank: {} }
+  })
+})
+
 // ==================== Power Mode Tests ====================
 
 test('processPowerModeData - handles range string ts with groupRange', (t) => {

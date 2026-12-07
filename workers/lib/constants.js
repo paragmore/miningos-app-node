@@ -808,7 +808,8 @@ const AGGR_FIELDS = {
   MINER_INVENTORY_LOCATION: 'miner_inventory_location_group_cnt_aggr',
   SPARE_PARTS_CNT: 'spare_parts_cnt_aggr',
   SPARE_PART_INVENTORY_STATUS: 'spare_part_inventory_status_group_cnt_aggr',
-  SPARE_PART_INVENTORY_LOCATION: 'spare_part_inventory_location_group_cnt_aggr'
+  SPARE_PART_INVENTORY_LOCATION: 'spare_part_inventory_location_group_cnt_aggr',
+  SEATED_PARTS_TANK: 'seated_parts_tank_group_cnt_aggr'
 }
 
 const PERIOD_TYPES = {
