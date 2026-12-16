@@ -109,7 +109,8 @@ async function getContainers (ctx, req) {
 
   const results = await ctx.dataProxy.requestDataAllPages(RPC_METHODS.LIST_THINGS, {
     query: { tags: { $in: [WORKER_TAGS.CONTAINER] } },
-    fields: buildContainerProjection(params)
+    fields: buildContainerProjection(params),
+    status: 1
   })
 
   const items = flattenRpcResults(results)
@@ -123,7 +124,8 @@ async function getCabinets (ctx, req) {
 
   const results = await ctx.dataProxy.requestDataAllPages(RPC_METHODS.LIST_THINGS, {
     query: CABINET_TAGS_QUERY,
-    fields: CABINET_DEVICE_FIELDS
+    fields: CABINET_DEVICE_FIELDS,
+    status: 1
   })
 
   let devices = flattenRpcResults(results)
@@ -158,7 +160,8 @@ async function getCabinetById (ctx, req) {
         CABINET_TAGS_QUERY
       ]
     },
-    fields: CABINET_DEVICE_FIELDS
+    fields: CABINET_DEVICE_FIELDS,
+    status: 1
   })
 
   const devices = flattenRpcResults(results)

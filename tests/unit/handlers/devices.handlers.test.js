@@ -471,3 +471,22 @@ test('getCabinetById - not found', async (t) => {
   }
   t.pass()
 })
+
+test('device lists request snapshots from the ork', async (t) => {
+  const payloads = []
+  const mockCtx = createMockCtxWithOrks(
+    [{ rpcPublicKey: 'key1' }],
+    async (key, method, payload) => {
+      payloads.push(payload)
+      return [{ id: 'd1', type: 'powermeter-x', info: { pos: 'lv1_lv1' } }]
+    }
+  )
+
+  await getContainers(mockCtx, { query: {} })
+  await getCabinets(mockCtx, { query: {} })
+  await getCabinetById(mockCtx, { params: { id: 'lv1' }, query: {} })
+
+  t.is(payloads.length, 3, 'should call the ork once per list')
+  t.ok(payloads.every(payload => payload.status === 1), 'should ask racks to include last')
+  t.pass()
+})
